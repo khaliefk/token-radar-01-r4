@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar: pre-token protocols ranked by implied launch value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="scope" aria-hidden="true"><span class="sweep"></span><span class="blip b1"></span><span class="blip b2"></span><span class="blip b3"></span></div>
+    <div>
+      <h1>Token Radar</h1>
+      <p class="tagline">Pre-token protocols ranked by implied launch value, each with a farm plan.</p>
+    </div>
+  </div>
+  <div class="head-meta">
+    <span class="badge model-badge" id="modelBadge">radar-5</span>
+    <span class="head-note" id="snapshotNote">Loading snapshot…</span>
+  </div>
+</header>
+
+<section class="accounting" id="accounting" aria-label="Snapshot accounting"></section>
+
+<nav class="tabs" role="tablist" aria-label="Radar views">
+  <button role="tab" data-view="board" class="tab active">Ranked board</button>
+  <button role="tab" data-view="live" class="tab">Live tokens</button>
+  <button role="tab" data-view="aside" class="tab">Set aside</button>
+  <button role="tab" data-view="model" class="tab">Model &amp; backtest</button>
+</nav>
+
+<main>
+  <section id="view-board" class="view">
+    <div class="controls">
+      <label class="ctl grow">Search
+        <input id="q" type="search" placeholder="Name, slug, category or chain…" autocomplete="off">
+      </label>
+      <div class="ctl">
+        <span class="ctl-label">Tier</span>
+        <div class="chips" id="tierChips">
+          <button data-tier="all" class="chip active">All ranked</button>
+          <button data-tier="watchlist" class="chip">Watchlist</button>
+          <button data-tier="early" class="chip">Early</button>
+          <button data-tier="adjacent" class="chip">Adjacent</button>
+        </div>
+      </div>
+      <label class="ctl">Category
+        <select id="catSel"></select>
+      </label>
+      <label class="ctl">Sort by
+        <select id="sortSel">
+          <option value="rank">Board rank</option>
+          <option value="implied">Implied value</option>
+          <option value="tvl">TVL</option>
+          <option value="growth">7-day growth</option>
+          <option value="age">Age</option>
+          <option value="multiple">Multiple</option>
+        </select>
+      </label>
+      <label class="ctl check-ctl">
+        <input id="premiumOnly" type="checkbox"> Age-premium window only
+      </label>
+    </div>
+    <p class="board-note" id="boardNote"></p>
+    <div class="table-wrap">
+      <table class="board" id="boardTable">
+        <thead>
+          <tr>
+            <th class="num sortable" data-sort="rank">Rank</th>
+            <th>Protocol</th>
+            <th>Tier</th>
+            <th>Category</th>
+            <th class="num sortable" data-sort="tvl">TVL</th>
+            <th class="num sortable" data-sort="growth">7d</th>
+            <th class="num sortable" data-sort="age">Age</th>
+            <th>Implied value (band)</th>
+            <th class="num sortable" data-sort="multiple">Multiple</th>
+          </tr>
+        </thead>
+        <tbody id="boardBody"></tbody>
+      </table>
+    </div>
+    <p class="fineprint">Implied value is a model, not a promise: it prices a launch as if the protocol's record stayed as the snapshot shows it. It says nothing about whether or when a token is issued, and a protocol that records no token may still have one its record does not carry. Adjacent rows pass every visible watchlist test and sit off the house list only on a parent-protocol record the snapshot does not carry. The amber chip marks protocols inside the 180 to 365 day age window the priced set trades at a premium.</p>
+  </section>
+
+  <section id="view-live" class="view hidden">
+    <p class="board-note" id="liveNote"></p>
+    <div class="table-wrap">
+      <table class="board">
+        <thead><tr><th>Protocol</th><th>Symbol</th><th>Category</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">Mcap/TVL</th><th class="num">7d</th><th class="num">Age</th></tr></thead>
+        <tbody id="liveBody"></tbody>
+      </table>
+    </div>
+    <p class="fineprint">Live protocols already trade, so the board shows the market's own values for them and never ranks them as launches. The 128 with a market cap and a category are the priced set the model fits and backtests on.</p>
+  </section>
+
+  <section id="view-aside" class="view hidden">
+    <p class="board-note" id="asideNote"></p>
+    <div class="table-wrap">
+      <table class="board">
+        <thead><tr><th>Protocol</th><th>Category</th><th class="num">TVL</th><th class="num">7d</th><th>Why it is set aside</th></tr></thead>
+        <tbody id="asideBody"></tbody>
+      </table>
+    </div>
+    <p class="fineprint">These protocols record no token of their own, but each is a wrapped, staked, bridged, versioned or exchange product of a token that already trades. Ranking them as launches would double-count those tokens, so they are listed here with the rule's reason instead.</p>
+  </section>
+
+  <section id="view-model" class="view hidden">
+    <div class="model-grid">
+      <article class="panel">
+        <h2>The radar-5 formula</h2>
+        <pre class="formula" id="formulaBox"></pre>
+        <div id="fitFacts"></div>
+        <p class="panel-note">Radar-4 priced scale with an exponent of 0.60, median category offsets shrunk by head-count, and a smooth age ramp. Radar-5 keeps the scale idea and fixes the three choices the priced set argues with: the exponent follows the least-squares slope (0.50), each category offset shrinks by its own variance so tight categories keep their signal, and age becomes a premium window at 180 to 365 days, where priced protocols trade at a median 1.63 times TVL against 0.19 beyond two years.</p>
+      </article>
+      <article class="panel">
+        <h2>Leave-one-out backtest, priced set</h2>
+        <div id="backtestBox"></div>
+        <p class="panel-note">Each priced protocol is predicted by a model refitted without it. All three models run through the same harness in this page and in the program that wrote the board; the numbers below are recomputed here from the shipped priced set and checked against the board's.</p>
+        <p class="check-line" id="backtestCheck"></p>
+      </article>
+      <article class="panel wide">
+        <h2>TVL against implied value</h2>
+        <div id="scatterBox"></div>
+        <p class="panel-note">Ranked protocols (filled, by tier) against the priced live protocols at their actual market caps (hollow). The ranked cloud bends with the 0.50 scale exponent instead of tracking TVL one-for-one, and the amber ring marks ranked protocols inside the age-premium window.</p>
+      </article>
+      <article class="panel">
+        <h2>Category offsets (empirical Bayes)</h2>
+        <div id="offsetBox"></div>
+        <p class="panel-note">Winsorized mean residual per category, shrunk by s²/τ² and capped at ±0.25 in log space. A category whose priced protocols agree keeps most of its offset; a scattered one falls back toward zero. A category with no priced protocol gets offset 0.</p>
+      </article>
+      <article class="panel">
+        <h2>Age premium window</h2>
+        <div id="ageBox"></div>
+        <p class="panel-note">Premium weight by protocol age: zero below 120 days, full from 180 to 365, gone by 540. The height is fitted from the priced set's median residual gap between protocols inside the window and outside it, shrunk and capped. An unknown age carries weight zero.</p>
+      </article>
+      <article class="panel wide">
+        <h2>Model sandbox</h2>
+        <div id="sandboxBox"></div>
+        <p class="panel-note">Move a constant and the page refits radar-5 on the priced set, recomputes the leave-one-out Spearman, and re-ranks the board. Sandbox ranks appear beside board ranks while the sandbox is on, so the cost of each constant is visible in ranks, not just in the score.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<aside id="drawer" class="drawer hidden" aria-label="Protocol detail">
+  <button id="drawerClose" class="drawer-close" aria-label="Close detail">×</button>
+  <div id="drawerBody"></div>
+</aside>
+<div id="scrim" class="scrim hidden"></div>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
